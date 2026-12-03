@@ -1,9 +1,12 @@
 # Aqua Rings
 
-A handheld water game for the browser, two games in one console:
+A handheld water game for the browser, three games in one console:
 
 - **Ring toss**: pump the jets and tilt the case to land all 8 rings on the pegs.
 - **Hoop shot**: pump the balls up and tilt them into the long net until all 8 are caught.
+- **Pail swing**: a pail swings on an arm; tilt it under the rising marbles until all 6 are in.
+
+Each game has a Hard level and a star rating for your time.
 
 Play: https://executerelentless.github.io/aqua-rings/
 

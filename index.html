@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Aqua Rings</title>
-<meta name="description" content="Two water games in one handheld. Pump the jets, tilt the case, land every ring or catch every ball.">
+<meta name="description" content="Three water games in one handheld. Pump the jets, tilt the case, land every ring, catch every ball and fill the swinging pail.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Aqua Rings">
-<meta property="og:description" content="Two water games in one handheld. Pump the jets, tilt the case, land every ring or catch every ball.">
+<meta property="og:description" content="Three water games in one handheld. Pump the jets, tilt the case, land every ring, catch every ball and fill the swinging pail.">
 <meta property="og:url" content="https://executerelentless.github.io/aqua-rings/">
 <meta property="og:image" content="https://executerelentless.github.io/aqua-rings/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Aqua Rings">
-<meta name="twitter:description" content="Two water games in one handheld. Pump the jets, tilt the case, land every ring or catch every ball.">
+<meta name="twitter:description" content="Three water games in one handheld. Pump the jets, tilt the case, land every ring, catch every ball and fill the swinging pail.">
 <meta name="twitter:image" content="https://executerelentless.github.io/aqua-rings/og.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%234bb3d4%27/%3E%3Cellipse cx=%2732%27 cy=%2734%27 rx=%2718%27 ry=%2714%27 fill=%27none%27 stroke=%27%23ff3b6b%27 stroke-width=%278%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,13 +36,14 @@ body{margin:0;background:var(--bg);background-image:radial-gradient(var(--dot) 1
 h1{font:700 clamp(32px,5vw,46px)/1.05 Fredoka,system-ui,sans-serif;margin:0;letter-spacing:-.01em}
 .top p{margin:4px 0 0;color:var(--soft);max-width:46ch;font-weight:600}
 .modes{display:flex;background:var(--card);border-radius:999px;padding:5px;box-shadow:0 2px 0 var(--line)}
-.modes button{appearance:none;border:0;background:none;color:var(--ink);font:600 16px Fredoka,sans-serif;padding:10px 18px;min-height:44px;border-radius:999px;cursor:pointer}
+.modes button{appearance:none;border:0;background:none;color:var(--ink);font:600 16px Fredoka,sans-serif;padding:10px clamp(10px,3vw,18px);min-height:44px;border-radius:999px;cursor:pointer}
 .modes button[aria-selected=true]{background:var(--sh);color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
 .modes button:focus-visible,.card button:focus-visible,.pump:focus-visible{outline:3px solid #1b6cff;outline-offset:3px}
 .stage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,4vw,44px);align-items:start}
 .dw{--dw:clamp(250px,min(390px,86vw,calc((100svh - 150px)/1.8)),390px);padding:10px 14px 18px;justify-self:center}
 .device{--shell:#ff4f6d;--shell-d:#b8223f;width:var(--dw);padding:calc(var(--dw)*.055) calc(var(--dw)*.06) calc(var(--dw)*.075);border-radius:calc(var(--dw)*.13) calc(var(--dw)*.13) calc(var(--dw)*.24) calc(var(--dw)*.24);background:radial-gradient(120% 55% at 28% 0%,color-mix(in srgb,var(--shell) 55%,#fff) 0%,var(--shell) 42%,var(--shell-d) 100%);box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 calc(var(--dw)*.03) calc(var(--dw)*.05) rgba(255,255,255,.25),inset 0 calc(var(--dw)*-.04) calc(var(--dw)*.07) rgba(0,0,0,.3),0 calc(var(--dw)*.09) calc(var(--dw)*.09) calc(var(--dw)*-.05) rgba(70,35,0,.5);touch-action:none;user-select:none;-webkit-user-select:none;transform-origin:50% 55%;cursor:grab}
 .device[data-mode=hoop]{--shell:#2f6bff;--shell-d:#173fb0}
+.device[data-mode=pail]{--shell:#8a4dff;--shell-d:#4b1fa8}
 .brand{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2% calc(var(--dw)*.035)}
 .logo{font:700 calc(var(--dw)*.072)/1 Fredoka,sans-serif;color:#fff;letter-spacing:.02em;text-shadow:0 2px 0 var(--shell-d),0 -1px 0 rgba(255,255,255,.4)}
 .logo b{color:#ffe45c;font-weight:700}
@@ -52,7 +53,7 @@ h1{font:700 clamp(32px,5vw,46px)/1.05 Fredoka,system-ui,sans-serif;margin:0;lett
 .glare{position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 18%,rgba(255,255,255,.2) 21%,rgba(255,255,255,.07) 27%,transparent 29%,transparent 62%,rgba(255,255,255,.1) 64%,transparent 69%),linear-gradient(180deg,rgba(255,255,255,.14),transparent 18%);border-radius:inherit}
 .msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-6px);width:82%;text-align:center;background:rgba(10,40,60,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);color:#fff;border-radius:16px;padding:12px 14px;opacity:0;transition:opacity .35s,transform .35s;pointer-events:none}
 .msg.on{opacity:1;transform:translate(-50%,0)}
-.device[data-mode=hoop] .msg{top:72%}
+.device[data-mode=hoop] .msg{top:72%}.device[data-mode=pail] .msg{top:76%}
 .msg b{display:block;font:600 calc(var(--dw)*.05)/1.15 Fredoka,sans-serif;text-wrap:balance}
 .msg span{display:block;font-size:max(13px,calc(var(--dw)*.036));opacity:.85;margin-top:4px}
 .pads{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:calc(var(--dw)*.06)}
@@ -77,7 +78,7 @@ h1{font:700 clamp(32px,5vw,46px)/1.05 Fredoka,system-ui,sans-serif;margin:0;lett
 .keys li{display:flex;gap:10px;align-items:baseline}
 kbd{font:700 13px Nunito,sans-serif;min-width:26px;text-align:center;padding:3px 7px;border-radius:7px;background:var(--bg);box-shadow:inset 0 -2px 0 rgba(0,0,0,.15);white-space:nowrap}
 .tip{color:var(--soft);font-size:15px;margin:14px 0 0}
-body{--sh:#e8385a}body.hoop{--sh:#2a62f0}
+body{--sh:#e8385a}body.hoop{--sh:#2a62f0}body.pail{--sh:#7436e0}
 .foot{margin-top:22px;text-align:center;color:var(--soft);font-size:13px}.foot a{color:inherit}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}.top{align-items:start}}
@@ -88,11 +89,12 @@ body{--sh:#e8385a}body.hoop{--sh:#2a62f0}
   <header class="top">
     <div>
       <h1>Aqua Rings</h1>
-      <p>Two water games in one handheld. Pump the jets, tilt the case, land every ring or catch every ball.</p>
+      <p>Three water games in one handheld. Pump the jets, tilt the case, land every ring, catch every ball and fill the swinging pail.</p>
     </div>
     <div class="modes" role="tablist" aria-label="Game">
       <button role="tab" id="tRings" aria-selected="true">Ring toss</button>
       <button role="tab" id="tHoop" aria-selected="false">Hoop shot</button>
+      <button role="tab" id="tPail" aria-selected="false">Pail swing</button>
     </div>
   </header>
   <main class="stage">
@@ -115,9 +117,9 @@ body{--sh:#e8385a}body.hoop{--sh:#2a62f0}
       <div class="stat"><span class="big"><span id="sN">0</span><small id="sD">/8</small></span><span class="lab" id="sL">rings on pegs</span></div>
       <div class="row">
         <div><span class="mid" id="sT">0.0 s</span><span class="lab" id="sTL">time</span></div>
-        <div><span class="mid" id="sB">none yet</span><span class="lab">best</span></div>
+        <div><span class="mid" id="sB">none yet</span><span class="lab" id="sBL">best</span></div>
       </div>
-      <div class="btns"><button id="bNew">New game</button><button id="bSnd" class="ghost" aria-pressed="true">Sound on</button></div>
+      <div class="btns"><button id="bNew">New game</button><button id="bLvl" class="ghost" aria-pressed="false">Level: Normal</button><button id="bSnd" class="ghost" aria-pressed="true">Sound on</button></div>
       <h2>How to play</h2>
       <ul class="keys">
         <li><kbd>A</kbd><span>Left pump, or press the left button</span></li>
@@ -135,12 +137,16 @@ body{--sh:#e8385a}body.hoop{--sh:#2a62f0}
 {
 const $=id=>document.getElementById(id);
 const cv=$('tank'),ctx=cv.getContext('2d'),dev=$('device');
-const W=300,H=400,S0=46,R=16,T=4,ROD=2.6,PZ=.28,DEP=18,BR=12,RIMT=3,G=115,NR=8,NB=8;
+const W=300,H=400,S0=46,R=16,T=4,PZ=.28,DEP=18,BR=12,RIMT=3,G=115,NR=8,NB=8;
 const NOZ=[{x:72,dir:1},{x:228,dir:-1}];
 const PEGS=[{x:116,tip:178,base:318},{x:184,tip:196,base:318}],BEAD=13;
 const HP={x:150,y:150,r:30},NS=HP.r/20,TD=124;
+/* pail swing: a clear pail hangs on a rigid arm from a pin on the back wall and swings like a pendulum */
+const NM=6,MR=9,PV={x:150,y:70},PL0=100,PD=66,PB=19,PWT=2,PG=3*G,PQ=.08,PC=.25,PL=PL0+.55*PD;
+const PAR={rings:[45,80],hoop:[50,75],pail:[45,70]};
+let ROD=2.6,PA=24,hard=false;
 const RC=['#ff3b6b','#ffcc00','#1fcf6a','#2d7dff','#ff7a00','#a64dff','#00c6c9','#ff5ccf'];
-const SHELL={rings:['#ff4f6d','#b8223f'],hoop:['#2f6bff','#173fb0']};
+const SHELL={rings:['#ff4f6d','#b8223f'],hoop:['#2f6bff','#173fb0'],pail:['#8a4dff','#4b1fa8']};
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
@@ -152,12 +158,13 @@ const LGT=nrm([-.35,-.8,.5]);
 
 let mode='rings',scale=1,dpr=1,clock=0,wall=null;
 let tilt=0,wt=0,wtv=0,keyTilt=0,dragTilt=0;
-let rings=[],balls=[],parcels=[],bubbles=[],specks=[],drops=[];
+let rings=[],balls=[],parcels=[],bubbles=[],specks=[],drops=[],pail={th:0,w:0};
 const N=60,wh=new Float32Array(N+1),wv=new Float32Array(N+1);
 const pump=[{held:0,res:1,was:0,el:$('pL')},{held:0,res:1,was:0,el:$('pR')}];
 const game={on:false,done:false,t:0,score:0,hold:0};
-let best={rings:null,hoopT:null};
+let best={rings:null,hoopT:null,pailT:null,ringsH:null,hoopH:null,pailH:null,hard:false};
 try{best=Object.assign(best,JSON.parse(localStorage.getItem('aquaRingsBest')||'{}'))}catch(e){}
+hard=best.hard===true;
 const saveBest=()=>{try{localStorage.setItem('aquaRingsBest',JSON.stringify(best))}catch(e){}};
 
 /* ---------- tank geometry ---------- */
@@ -296,12 +303,12 @@ function stack(){
 }
 
 /* ---------- hoop: a long net tube that catches the balls ---------- */
-function newBall(){const nz=NOZ[Math.random()<.5?0:1];return{x:nz.x+rnd(-20,20),y:rnd(250,340),vx:0,vy:0,ang:rnd(0,6),av:0}}
+function newBall(){const nz=NOZ[Math.random()<.5?0:1];return{x:nz.x+rnd(-20,20),y:rnd(250,340),vx:0,vy:0,ang:rnd(0,6),av:0,r:BR}}
 function seg(b,x0,y0,x1,y1,th){
-  const vx=x1-x0,vy=y1-y0,t=clamp(((b.x-x0)*vx+(b.y-y0)*vy)/(vx*vx+vy*vy),0,1),cx=x0+vx*t,cy=y0+vy*t,dx=b.x-cx,dy=b.y-cy,d=Math.hypot(dx,dy),m=BR+th;
+  const vx=x1-x0,vy=y1-y0,t=clamp(((b.x-x0)*vx+(b.y-y0)*vy)/(vx*vx+vy*vy),0,1),cx=x0+vx*t,cy=y0+vy*t,dx=b.x-cx,dy=b.y-cy,d=Math.hypot(dx,dy),m=b.r+th;
   if(d>=m||d<1e-4)return 0;
   const nx=dx/d,ny=dy/d;b.x=cx+nx*m;b.y=cy+ny*m;const vn=b.vx*nx+b.vy*ny;
-  if(vn<0){b.vx-=1.3*vn*nx;b.vy-=1.3*vn*ny;b.av+=(b.vx*-ny+b.vy*nx)/BR*.4;return -vn}
+  if(vn<0){b.vx-=1.3*vn*nx;b.vy-=1.3*vn*ny;b.av+=(b.vx*-ny+b.vy*nx)/b.r*.4;return -vn}
   return 0;
 }
 function tube(b,snd){
@@ -311,31 +318,68 @@ function tube(b,snd){
 }
 const caught=b=>Math.abs(b.x-HP.x)<HP.r&&b.y>HP.y&&b.y<HP.y+TD;
 function ballStep(b,dt,gx,gy){
-  const inn=caught(b);
+  const pm=mode==='pail',inn=pm?inPail(b):caught(b),BR=b.r,hit=pm?v=>sTick(clamp(v,0,1)):sKnock;
   if(b.y>surfY(b.x)){let[ux,uy]=flow(b.x,b.y);if(inn){ux*=.15;uy*=.15}b.vx+=(gx-(b.vx-ux)*4)*dt;b.vy+=(gy-(b.vy-uy)*4)*dt;b.av+=((b.vx-ux)/BR*.4-b.av)*Math.min(1,dt*2)}
   else{b.vx+=gx*3*dt;b.vy+=gy*3*dt}
   if(inn){const d=Math.exp(-1.5*dt);b.vx*=d;b.vy*=d}
   b.x+=b.vx*dt;b.y+=b.vy*dt;
-  if(b.x<BR){b.x=BR;if(b.vx<-25)sKnock(-b.vx/150);b.vx=Math.abs(b.vx)*.35}else if(b.x>W-BR){b.x=W-BR;if(b.vx>25)sKnock(b.vx/150);b.vx=-Math.abs(b.vx)*.35}
+  if(b.x<BR){b.x=BR;if(b.vx<-25)hit(-b.vx/150);b.vx=Math.abs(b.vx)*.35}else if(b.x>W-BR){b.x=W-BR;if(b.vx>25)hit(b.vx/150);b.vx=-Math.abs(b.vx)*.35}
   if(b.y<8+BR){b.y=8+BR;b.vy=Math.abs(b.vy)*.3}
   const fy=floorY(b.x);
-  if(b.y>fy-BR){const[nx,ny]=floorN(b.x),pen=(b.y-(fy-BR))*-ny;b.x+=nx*pen;b.y+=ny*pen;const vn=b.vx*nx+b.vy*ny;if(vn<0){if(vn<-25)sKnock(-vn/150);b.vx-=1.3*vn*nx;b.vy-=1.3*vn*ny}b.av=(b.vx*-ny+b.vy*nx)/BR}
-  tube(b,true);
+  if(b.y>fy-BR){const[nx,ny]=floorN(b.x),pen=(b.y-(fy-BR))*-ny;b.x+=nx*pen;b.y+=ny*pen;const vn=b.vx*nx+b.vy*ny;if(vn<0){if(vn<-25)hit(-vn/150);b.vx-=1.3*vn*nx;b.vy-=1.3*vn*ny}b.av=(b.vx*-ny+b.vy*nx)/BR}
+  if(pm)pailCol(b,true);else tube(b,true);
   if(Math.abs(b.x-W/2)<10&&b.y>floorY(b.x)-BR-3)b.vx+=(b.x<W/2?-1:1)*45*dt;
   b.ang+=b.av*dt;
 }
 function ballPairs(){
-  for(let i=0;i<balls.length;i++)for(let j=i+1;j<balls.length;j++){const a=balls[i],b=balls[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),m=BR*2;if(d<m&&d>.01){const p=(m-d)/2,nx=dx/d,ny=dy/d;a.x-=nx*p;a.y-=ny*p;b.x+=nx*p;b.y+=ny*p;const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){if(rv<-25)sKnock(-rv/160);const j=rv*.6;a.vx+=j*nx;a.vy+=j*ny;b.vx-=j*nx;b.vy-=j*ny}}}
-  for(const b of balls)tube(b,false);
+  for(let i=0;i<balls.length;i++)for(let j=i+1;j<balls.length;j++){const a=balls[i],b=balls[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),m=a.r+b.r;if(d<m&&d>.01){const p=(m-d)/2,nx=dx/d,ny=dy/d;a.x-=nx*p;a.y-=ny*p;b.x+=nx*p;b.y+=ny*p;const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){if(rv<-25)(mode==='pail'?sTick(clamp(-rv/160,0,1)):sKnock(-rv/160));const j=rv*.6;a.vx+=j*nx;a.vy+=j*ny;b.vx-=j*nx;b.vy-=j*ny}}}
+  for(const b of balls)mode==='pail'?pailCol(b,false):tube(b,false);
 }
 
+/* ---------- pail swing: marbles into a swinging pail ---------- */
+function newMarble(i){const nz=NOZ[i%2];return{x:nz.x+rnd(-20,20),y:rnd(250,340),vx:0,vy:0,ang:rnd(0,6),av:0,r:MR,c:rgb(RC[i])}}
+const pailXY=(u,v)=>{const c=Math.cos(pail.th),s=Math.sin(pail.th);return[PV.x+u*c+v*s,PV.y-u*s+v*c]};
+const pailUV=(x,y)=>{const c=Math.cos(pail.th),s=Math.sin(pail.th),dx=x-PV.x,dy=y-PV.y;return[dx*c-dy*s,dx*s+dy*c]};
+function inPail(b){const[u,v0]=pailUV(b.x,b.y),v=v0-PL0;return v>0&&v<PD&&Math.abs(u)<PA-(PA-PB)*v/PD}
+function pailStep(dt){
+  const c=Math.cos(pail.th),s=Math.sin(pail.th);let ut=0;
+  for(const[u,v]of[[-PA,PL0+PD/2],[PA,PL0+PD/2],[0,PL0+PD]]){const[ux,uy]=flow(PV.x+u*c+v*s,PV.y-u*s+v*c);ut+=ux*c-uy*s}
+  ut/=3;const rel=ut-PL*pail.w;
+  pail.w+=(-(PG/PL)*Math.sin(pail.th-tilt)+PQ*Math.abs(rel)*rel/PL-PC*pail.w)*dt;pail.th+=pail.w*dt;
+  if(Math.abs(pail.th)>.8){pail.th=Math.sign(pail.th)*.8;pail.w*=-.3}
+}
+function pseg(b,x0,y0,x1,y1){
+  const vx=x1-x0,vy=y1-y0,t=clamp(((b.x-x0)*vx+(b.y-y0)*vy)/(vx*vx+vy*vy),0,1),cx=x0+vx*t,cy=y0+vy*t,dx=b.x-cx,dy=b.y-cy,d=Math.hypot(dx,dy),m=b.r+PWT;
+  if(d>=m||d<1e-4)return 0;
+  const nx=dx/d,ny=dy/d,wx=pail.w*(cy-PV.y),wy=-pail.w*(cx-PV.x);b.x=cx+nx*m;b.y=cy+ny*m;
+  const vn=(b.vx-wx)*nx+(b.vy-wy)*ny;
+  if(vn<0){b.vx-=1.3*vn*nx;b.vy-=1.3*vn*ny;b.av+=(b.vx*-ny+b.vy*nx)/b.r*.4;return -vn}
+  return 0;
+}
+function pailCol(b,snd){
+  const[ax,ay]=pailXY(-PA,PL0),[bx,by]=pailXY(-PB,PL0+PD),[cx,cy]=pailXY(PB,PL0+PD),[dx,dy]=pailXY(PA,PL0);
+  const v=Math.max(pseg(b,ax,ay,bx,by),pseg(b,bx,by,cx,cy),pseg(b,cx,cy,dx,dy));
+  if(snd&&v>25)sTick(Math.min(1,v/120));
+}
+function applyLevel(){ROD=hard?4.2:2.6;HP.r=hard?26:30;PA=hard?21:24}
+
 /* ---------- game flow ---------- */
-const total=()=>mode==='rings'?NR:NB;
+const MODES={
+  rings:{name:'Ring toss',hash:'#ring-toss',n:NR,bk:'rings',lab:'rings on pegs',goal:`Land all ${NR} rings on the pegs`,done:t=>`All ${NR} rings in ${t} s`,
+    tip:'A quick tap gives a gentle lift; hold for the full squeeze. Each pump refills when you let go, so pace your presses and let the rings settle flat before they reach the pegs.'},
+  hoop:{name:'Hoop shot',hash:'#hoop-shot',n:NB,bk:'hoopT',lab:'balls in the hoop',goal:`Catch all ${NB} balls in the hoop`,done:t=>`All ${NB} balls caught in ${t} s`,
+    tip:'Pump a ball up above the rim, then tilt the case so it drifts over the opening and sinks in. The long net holds every ball you catch, so fill it with all '+NB+' as fast as you can.'},
+  pail:{name:'Pail swing',hash:'#pail-swing',n:NM,bk:'pailT',lab:'marbles in the pail',goal:`Drop all ${NM} marbles in the pail`,done:t=>`All ${NM} marbles in ${t} s`,
+    tip:'The pail swings on its arm. Tilt the case to swing it under a rising marble, and go easy once one is inside, because every squeeze shoves the pail too. Get all '+NM+' in to finish.'}};
+const modeOf=h=>Object.keys(MODES).find(k=>MODES[k].hash===h)||'rings';
+const bk=()=>hard?mode+'H':MODES[mode].bk;
+const stars=t=>{const p=PAR[mode],n=t<=p[0]?3:t<=p[1]?2:1;return '\u2605'.repeat(n)+'\u2606'.repeat(3-n)};
+const total=()=>MODES[mode].n;
 function start(){if(!game.on&&!game.done){game.on=true;showMsg()}}
 function finish(){
-  game.done=true;const k=mode==='rings'?'rings':'hoopT';let nb=false;
+  game.done=true;const k=bk();let nb=false;
   if(best[k]==null||game.t<best[k]){best[k]=game.t;nb=true}
-  showMsg(mode==='rings'?`All ${NR} rings in ${game.t.toFixed(1)} s`:`All ${NB} balls caught in ${game.t.toFixed(1)} s`,nb?'New best time. Press New game to play again.':`Best is ${best[k].toFixed(1)} s. Press New game to play again.`);
+  showMsg(MODES[mode].done(game.t.toFixed(1)),stars(game.t)+'  '+(nb?'New best time. Press New game to play again.':`Best is ${best[k].toFixed(1)} s. Press New game to play again.`));
   saveBest();live($('msgT').textContent);
 }
 function pumps(dt){
@@ -353,19 +397,23 @@ function step(dt){
   pumps(dt);stepParcels(dt);waves(dt);stepBubbles(dt);
   let n;
   if(mode==='rings'){for(const r of rings)ringStep(r,dt,gx,gy);ringPairs();stack();n=rings.filter(r=>r.peg>=0).length}
-  else{for(const b of balls)ballStep(b,dt,gx,gy);ballPairs();n=balls.filter(caught).length}
+  else if(mode==='hoop'){for(const b of balls)ballStep(b,dt,gx,gy);ballPairs();n=balls.filter(caught).length}
+  else{pailStep(dt);for(const b of balls)ballStep(b,dt,gx,gy);ballPairs();n=balls.filter(inPail).length}
   if(mode==='hoop'&&n>game.score&&game.on&&!game.done){sKnock(.5);sKnock(.35,.07);live(`${n} of ${NB} balls caught`)}
+  if(mode==='pail'&&n>game.score&&game.on&&!game.done){sTock(.8);live(`${n} of ${NM} marbles in the pail`)}
   game.score=n;
   if(game.on&&!game.done){game.t+=dt;if(n===total()){game.hold+=dt;if(game.hold>.6)finish()}else game.hold=0}
 }
 function reset(){
   parcels=[];bubbles=[];wh.fill(0);wv.fill(0);
   Object.assign(game,{on:false,done:false,t:0,score:0,hold:0});
+  applyLevel();pail.th=0;pail.w=0;
   if(mode==='rings')rings=Array.from({length:NR},(_,i)=>newRing(i));
-  else balls=Array.from({length:NB},newBall);
+  else if(mode==='hoop')balls=Array.from({length:NB},newBall);
+  else balls=Array.from({length:NM},(_,i)=>newMarble(i));
   const m=muted;muted=true;for(let i=0;i<720;i++)step(1/120);muted=m;
-  game.t=0;game.score=0;
-  showMsg(mode==='rings'?`Land all ${NR} rings on the pegs`:`Catch all ${NB} balls in the hoop`,'Press a pump to start');
+  game.t=0;game.score=0;pail.w=0;
+  showMsg(MODES[mode].goal,'Press a pump to start');
 }
 
 /* ---------- drawing ---------- */
@@ -380,6 +428,14 @@ function buildWall(){
     [[34,'#2fae74'],[262,'#25a06a'],[150,'#3cc183']].forEach(([x,cl])=>{g.strokeStyle=cl;g.lineWidth=5;g.beginPath();g.moveTo(x,350);g.bezierCurveTo(x-16,290,x+18,260,x-4,200);g.stroke();g.lineWidth=3.5;g.beginPath();g.moveTo(x+8,352);g.bezierCurveTo(x+22,310,x-6,290,x+12,240);g.stroke()});
     star(g,64,334,10,'#ff8a5b');star(g,238,328,8,'#ffb347');
     g.strokeStyle='rgba(255,255,255,.45)';g.lineWidth=1.2;[[52,120,7],[70,96,4],[240,150,6],[226,128,3.5],[120,70,3]].forEach(([x,y,r])=>{g.beginPath();g.arc(x,y,r,0,7);g.stroke()});
+  }else if(mode==='pail'){
+    let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#f4ecff');gr.addColorStop(.5,'#b99cf5');gr.addColorStop(1,'#6b46c9');g.fillStyle=gr;g.fillRect(0,0,W,H);
+    g.save();g.translate(W/2,-30);for(let i=0;i<22;i++){g.rotate(Math.PI/11);if(i%2)continue;g.fillStyle='rgba(255,248,230,.22)';g.beginPath();g.moveTo(0,0);g.lineTo(-38,560);g.lineTo(38,560);g.fill()}g.restore();
+    g.strokeStyle='rgba(80,40,120,.5)';g.lineWidth=1;g.beginPath();g.moveTo(-4,100);g.quadraticCurveTo(W/2,136,W+4,100);g.stroke();
+    for(let i=0;i<13;i++){const t=(i+.5)/13,x=-4+t*(W+8),y=100+(1-(2*t-1)**2)*18;g.fillStyle=RC[i%8];g.beginPath();g.moveTo(x-9,y-1);g.lineTo(x+9,y-1);g.lineTo(x,y+15);g.closePath();g.fill();g.fillStyle='rgba(255,255,255,.3)';g.beginPath();g.moveTo(x-9,y-1);g.lineTo(x-2,y-1);g.lineTo(x-1,y+9);g.closePath();g.fill()}
+    g.fillStyle='#8a4fb0';g.fillRect(0,300,W,H-300);g.fillStyle='rgba(40,10,70,.22)';for(let i=0;i<W;i+=22)g.fillRect(i,300,1.2,H);
+    g.fillStyle='rgba(255,255,255,.18)';g.fillRect(0,300,W,3);
+    star(g,44,70,8,'rgba(255,255,255,.65)');star(g,258,62,6,'rgba(255,255,255,.65)');star(g,232,262,5,'rgba(255,230,140,.7)');
   }else{
     let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#eef4ff');gr.addColorStop(.5,'#8fb3ff');gr.addColorStop(1,'#3f63d6');g.fillStyle=gr;g.fillRect(0,0,W,H);
     for(const[x,y]of[[40,30],[150,18],[260,30]]){const r=g.createRadialGradient(x,y,0,x,y,70);r.addColorStop(0,'rgba(255,255,255,.7)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(x-70,y-70,140,140)}
@@ -537,6 +593,58 @@ function drawBall(b){
   ctx.fillStyle='rgba(255,255,255,.45)';ctx.beginPath();ctx.ellipse(-BR*.38,-BR*.45,BR*.32,BR*.2,-.5,0,7);ctx.fill();
   ctx.restore();
 }
+function pailBody(){ctx.beginPath();ctx.moveTo(-PA,PL0);ctx.lineTo(-PB,PL0+PD);ctx.ellipse(0,PL0+PD,PB,PB*PZ,0,Math.PI,0,true);ctx.lineTo(PA,PL0);ctx.closePath()}
+function pailRim(front){
+  ctx.lineCap='round';const r=PA+2;
+  for(const[w,cl,oy]of[[PWT*2+1.2,'#a37a00',0],[PWT*2-.2,'#ffd23c',0],[PWT*.7,'rgba(255,250,220,.85)',-.6]]){
+    ctx.lineWidth=w;ctx.strokeStyle=cl;ctx.beginPath();let on=false;
+    for(let k=0;k<=36;k++){const t=k/36*Math.PI*2,sn=Math.sin(t),x=Math.cos(t)*r,y=PL0+sn*r*PZ+oy;if((sn>0)===front){on?ctx.lineTo(x,y):ctx.moveTo(x,y);on=true}else on=false}
+    ctx.stroke();
+  }
+}
+function drawPail(front){
+  const{s,d}=shellCols();
+  if(!front){
+    ctx.save();ctx.translate(PV.x+3,PV.y+5);ctx.rotate(-pail.th);pailBody();ctx.fillStyle='rgba(30,0,60,.14)';ctx.fill();ctx.restore();
+    ctx.fillStyle='rgba(30,0,60,.18)';ctx.beginPath();ctx.roundRect(PV.x-16+3,PV.y-13+5,32,26,9);ctx.fill();
+    ctx.fillStyle=d;ctx.beginPath();ctx.roundRect(PV.x-16,PV.y-13,32,26,9);ctx.fill();
+    ctx.fillStyle=s;ctx.beginPath();ctx.roundRect(PV.x-13,PV.y-11,26,21,7);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(PV.x-9,PV.y-10,18,1.4);
+    ctx.fillStyle=d;for(const sx of[-9,9]){ctx.beginPath();ctx.arc(PV.x+sx,PV.y+6,1.5,0,7);ctx.fill()}
+  }
+  ctx.save();ctx.translate(PV.x,PV.y);ctx.rotate(-pail.th);
+  if(!front){
+    const ag=ctx.createLinearGradient(-3,0,3,0);ag.addColorStop(0,'#bfae86');ag.addColorStop(.35,'#fffbf0');ag.addColorStop(1,'#9c8a62');
+    ctx.fillStyle=ag;ctx.fillRect(-3,0,6,PL0+PD*.55);
+    ctx.fillStyle='#b9a57c';ctx.fillRect(-9,PL0+PD*.55-4,18,6);
+    pailBody();ctx.fillStyle='rgba(255,214,70,.16)';ctx.fill();
+    ctx.fillStyle='rgba(160,100,0,.22)';ctx.beginPath();ctx.ellipse(0,PL0+PD,PB,PB*PZ,0,0,7);ctx.fill();
+    ctx.fillStyle='rgba(120,60,0,.12)';ctx.beginPath();ctx.ellipse(0,PL0,PA+1,(PA+1)*PZ,0,0,7);ctx.fill();
+    pailRim(false);
+    const rg=ctx.createRadialGradient(-1.2,-1.4,.3,0,0,4.5);rg.addColorStop(0,'#fff');rg.addColorStop(1,'#b9a57c');ctx.fillStyle=rg;ctx.beginPath();ctx.arc(0,0,4.5,0,7);ctx.fill();
+  }else{
+    const bg=ctx.createLinearGradient(-PA,0,PA,0);bg.addColorStop(0,'rgba(190,120,0,.5)');bg.addColorStop(.3,'rgba(255,214,70,.3)');bg.addColorStop(.7,'rgba(255,214,70,.26)');bg.addColorStop(1,'rgba(170,100,0,.52)');
+    pailBody();ctx.fillStyle=bg;ctx.fill();
+    ctx.strokeStyle='rgba(150,90,0,.7)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-PA,PL0);ctx.lineTo(-PB,PL0+PD);ctx.moveTo(PA,PL0);ctx.lineTo(PB,PL0+PD);ctx.stroke();
+    ctx.beginPath();ctx.ellipse(0,PL0+PD,PB,PB*PZ,0,0,Math.PI);ctx.stroke();
+    ctx.strokeStyle='rgba(255,240,180,.55)';ctx.lineWidth=1;
+    for(const f of[.32,.68]){const v=PL0+PD*f,hw=PA-(PA-PB)*f;ctx.beginPath();ctx.ellipse(0,v,hw,hw*PZ,0,0,Math.PI);ctx.stroke()}
+    ctx.fillStyle='rgba(255,255,255,.2)';ctx.beginPath();ctx.moveTo(-PA*.72,PL0+3);ctx.lineTo(-PA*.5,PL0+3);ctx.lineTo(-PB*.42,PL0+PD-3);ctx.lineTo(-PB*.64,PL0+PD-3);ctx.closePath();ctx.fill();
+    pailRim(true);
+  }
+  ctx.restore();
+}
+function drawMarble(b){
+  const r=b.r,c=b.c;
+  ctx.fillStyle='rgba(30,0,60,.16)';ctx.beginPath();ctx.arc(b.x+3,b.y+5,r,0,7);ctx.fill();
+  ctx.save();ctx.translate(b.x,b.y);
+  const gr=ctx.createRadialGradient(-r*.35,-r*.4,.5,0,0,r);gr.addColorStop(0,col(c,1.45));gr.addColorStop(.45,col(c,1));gr.addColorStop(1,col(c,.5));
+  ctx.fillStyle=gr;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();
+  ctx.save();ctx.clip();ctx.rotate(b.ang);ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.moveTo(-r,r*.15);ctx.bezierCurveTo(-r*.3,-r*.5,r*.3,r*.6,r,-r*.1);ctx.bezierCurveTo(r*.3,r*.25,-r*.3,-r*.2,-r,r*.15);ctx.fill();ctx.restore();
+  ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=.7;ctx.beginPath();ctx.arc(0,0,r-.4,0,7);ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.ellipse(-r*.38,-r*.42,r*.28,r*.17,-.5,0,7);ctx.fill();
+  ctx.restore();
+}
 function drawBubbles(){
   ctx.beginPath();for(const b of bubbles){const y=b.y+b.z*PZ;ctx.moveTo(b.x+b.r,y);ctx.arc(b.x,y,b.r,0,7)}
   ctx.fillStyle='rgba(255,255,255,.16)';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=.6;ctx.stroke();
@@ -574,8 +682,10 @@ function draw(){
     for(const r of rings)strokeRing(r,false);
     PEGS.forEach(drawPeg);
     for(const r of rings)strokeRing(r,true);
-  }else{
+  }else if(mode==='hoop'){
     drawBoard();drawRim(false);drawTube(false);balls.forEach(drawBall);drawTube(true);drawRim(true);
+  }else{
+    drawPail(false);balls.forEach(drawMarble);drawPail(true);
   }
   drawFloorFront();drawBubbles();drawWater(.35);drawSurface();drawDrops();drawEdges();
 }
@@ -632,22 +742,23 @@ const live=t=>{$('live').textContent=t};
 const shown={};
 function put(id,v){if(shown[id]!==v){shown[id]=v;$(id).textContent=v}}
 function hud(){
-  if(mode==='rings'){put('sN',String(game.score));put('sD','/'+NR);put('sL','rings on pegs');put('sT',game.t.toFixed(1)+' s');put('sTL','time');put('sB',best.rings==null?'none yet':best.rings.toFixed(1)+' s')}
-  else{put('sN',String(game.score));put('sD','/'+NB);put('sL','balls in the hoop');put('sT',game.t.toFixed(1)+' s');put('sTL','time');put('sB',best.hoopT==null?'none yet':best.hoopT.toFixed(1)+' s')}
+  const M=MODES[mode],b=best[bk()];
+  put('sN',String(game.score));put('sD','/'+M.n);put('sL',M.lab);put('sT',game.t.toFixed(1)+' s');put('sTL','time');
+  put('sB',b==null?'none yet':b.toFixed(1)+' s');put('sBL',b==null?'best':'best  '+stars(b));
 }
 function setMode(m){
-  mode=m;dev.dataset.mode=m;document.body.classList.toggle('hoop',m==='hoop');
-  $('tRings').setAttribute('aria-selected',m==='rings');$('tHoop').setAttribute('aria-selected',m==='hoop');
-  $('chip').textContent=m==='rings'?'Ring toss':'Hoop shot';
-  $('tip').textContent=m==='rings'?'A quick tap gives a gentle lift; hold for the full squeeze. Each pump refills when you let go, so pace your presses and let the rings settle flat before they reach the pegs.':'Pump a ball up above the rim, then tilt the case so it drifts over the opening and sinks in. The long net holds every ball you catch, so fill it with all '+NB+' as fast as you can.';
-  const h=m==='rings'?'#ring-toss':'#hoop-shot';if(location.hash!==h)history.replaceState(null,'',h);
+  mode=m;dev.dataset.mode=m;document.body.classList.toggle('hoop',m==='hoop');document.body.classList.toggle('pail',m==='pail');
+  for(const[k,id]of[['rings','tRings'],['hoop','tHoop'],['pail','tPail']])$(id).setAttribute('aria-selected',m===k);
+  showLevel();$('tip').textContent=MODES[m].tip;
+  const h=MODES[m].hash;if(location.hash!==h)history.replaceState(null,'',h);
   buildWall();reset();
 }
-$('tRings').onclick=()=>mode!=='rings'&&setMode('rings');
-$('tHoop').onclick=()=>mode!=='hoop'&&setMode('hoop');
+function showLevel(){$('chip').textContent=MODES[mode].name+(hard?' \u00b7 Hard':'');const b=$('bLvl');b.textContent='Level: '+(hard?'Hard':'Normal');b.setAttribute('aria-pressed',hard)}
+for(const[k,id]of[['rings','tRings'],['hoop','tHoop'],['pail','tPail']])$(id).onclick=()=>mode!==k&&setMode(k);
+$('bLvl').onclick=()=>{hard=!hard;best.hard=hard;saveBest();showLevel();reset()};
 $('bNew').onclick=reset;
 $('bSnd').onclick=e=>{muted=!muted;if(muted)stopJets();e.currentTarget.textContent=muted?'Sound off':'Sound on';e.currentTarget.setAttribute('aria-pressed',!muted)};
-addEventListener('hashchange',()=>{const m=location.hash==='#hoop-shot'?'hoop':'rings';if(m!==mode)setMode(m)});
+addEventListener('hashchange',()=>{const m=modeOf(location.hash);if(m!==mode)setMode(m)});
 
 const press=(i,on)=>{pump[i].held=on?1:0;pump[i].el.classList.toggle('down',!!on)};
 pump.forEach((p,i)=>{
@@ -691,7 +802,7 @@ function frame(now){
   if(Math.abs(tilt-shownTilt)>1e-4){shownTilt=tilt;dev.style.transform=`rotate(${tilt}rad)`}
   draw();hud();requestAnimationFrame(frame);
 }
-setMode(location.hash==='#hoop-shot'?'hoop':'rings');
+setMode(modeOf(location.hash));
 requestAnimationFrame(frame);
 
 }

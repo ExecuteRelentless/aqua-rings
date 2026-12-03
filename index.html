@@ -143,8 +143,11 @@ const PEGS=[{x:116,tip:178,base:318},{x:184,tip:196,base:318}],BEAD=13;
 const HP={x:150,y:150,r:30},NS=HP.r/20,TD=124;
 /* pail swing: a clear pail hangs on a rigid arm from a pin on the back wall and swings like a pendulum */
 const NM=6,MR=9,PV={x:150,y:70},PL0=100,PD=66,PB=19,PWT=2,PG=3*G,PQ=.08,PC=.25,PL=PL0+.55*PD;
-const PAR={rings:[45,80],hoop:[50,75],pail:[45,70]};
+const PAR={rings:[50,85],hoop:[55,80],pail:[50,75]};
 let ROD=2.6,PA=24,hard=false;
+/* clockwork slide: each target rides a slot on the back wall, wound up by the first pump press. [amplitude px, period s] for Normal, Hard */
+const CW={rings:[[18,8],[24,6]],hoop:[[30,10],[40,8]],pail:[[16,9],[26,7]]};
+let cwT=0,cvx=0,cax=0,cws=1;
 const RC=['#ff3b6b','#ffcc00','#1fcf6a','#2d7dff','#ff7a00','#a64dff','#00c6c9','#ff5ccf'];
 const SHELL={rings:['#ff4f6d','#b8223f'],hoop:['#2f6bff','#173fb0'],pail:['#8a4dff','#4b1fa8']};
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
@@ -162,7 +165,7 @@ let rings=[],balls=[],parcels=[],bubbles=[],specks=[],drops=[],pail={th:0,w:0};
 const N=60,wh=new Float32Array(N+1),wv=new Float32Array(N+1);
 const pump=[{held:0,res:1,was:0,el:$('pL')},{held:0,res:1,was:0,el:$('pR')}];
 const game={on:false,done:false,t:0,score:0,hold:0};
-let best={rings:null,hoopT:null,pailT:null,ringsH:null,hoopH:null,pailH:null,hard:false};
+let best={hard:false};
 try{best=Object.assign(best,JSON.parse(localStorage.getItem('aquaRingsBest')||'{}'))}catch(e){}
 hard=best.hard===true;
 const saveBest=()=>{try{localStorage.setItem('aquaRingsBest',JSON.stringify(best))}catch(e){}};
@@ -226,10 +229,10 @@ function spin(r,dt){
   const d=dot(r.a,r.n);r.a[0]-=d*r.n[0];r.a[1]-=d*r.n[1];r.a[2]-=d*r.n[2];nrm(r.a);
 }
 function ringPts(r,K){const b=cross(r.n,r.a),o=[];for(let k=0;k<K;k++){const t=k/K*Math.PI*2,c=Math.cos(t),s=Math.sin(t);o.push([r.x+R*(r.a[0]*c+b[0]*s),r.y+R*(r.a[1]*c+b[1]*s),R*(r.a[2]*c+b[2]*s)])}return o}
-function contact(r,p,nx,ny,nz,pen){
+function contact(r,p,nx,ny,nz,pen,sv=0){
   const rx=p[0]-r.x,ry=p[1]-r.y,rz=p[2],w=r.w;
   r.x+=nx*pen*.9;r.y+=ny*pen*.9;
-  const vx=r.vx+(w[1]*rz-w[2]*ry),vy=r.vy+(w[2]*rx-w[0]*rz),vz=w[0]*ry-w[1]*rx,vn=vx*nx+vy*ny+vz*nz;
+  const vx=r.vx-sv+(w[1]*rz-w[2]*ry),vy=r.vy+(w[2]*rx-w[0]*rz),vz=w[0]*ry-w[1]*rx,vn=vx*nx+vy*ny+vz*nz;
   if(vn>=0)return 0;
   const cx=ry*nz-rz*ny,cy=rz*nx-rx*nz,cz=rx*ny-ry*nx,I=R*R*.3;
   const j=-1.2*vn/(1+(cx*cx+cy*cy+cz*cz)/I);
@@ -253,7 +256,7 @@ function ringCollide(r){
         else{const d=Math.hypot(dx,dz)||1e-3;add('g'+gi,T+ROD-d,p,dx/d,0,dz/d)}
       });
     }
-    let jm=0;for(const k in deep){const[pen,p,nx,ny,nz]=deep[k];jm=Math.max(jm,contact(r,p,nx,ny,nz,pen))}
+    let jm=0;for(const k in deep){const[pen,p,nx,ny,nz]=deep[k];jm=Math.max(jm,contact(r,p,nx,ny,nz,pen,k[0]==='g'||k[0]==='b'?cvx:0))}
     if(jm>7)sTick(Math.min(1,jm/30));
   }
 }
@@ -261,14 +264,14 @@ function tryThread(r){
   PEGS.forEach((g,i)=>{
     if(r.peg>=0||r.y<g.tip-1||r.y>g.base-BEAD||Math.abs(r.n[1])<.45)return;
     const dx=g.x-r.x,ty=-r.n[0]*dx/r.n[1];
-    if(Math.hypot(dx,ty)<R-T-ROD-.5){r.peg=i;r.vx*=.3}
+    if(Math.hypot(dx,ty)<R-T-ROD-.5){r.peg=i;r.vx=cvx+(r.vx-cvx)*.3}
   });
 }
 function onPeg(r,dt){
   const g=PEGS[r.peg];if(r.y<g.tip-2){r.peg=-1;return}
   if(r.vy<0)r.vy*=Math.exp(-6*dt);
   const n=r.n,fl=Math.abs(n[1]),lim=(R-T-ROD-.5)*fl/Math.hypot(n[0],n[1]),dx=r.x-g.x;
-  if(Math.abs(dx)>lim){r.x=g.x+Math.sign(dx)*lim;r.vx*=.3}
+  if(Math.abs(dx)>lim){r.x=g.x+Math.sign(dx)*lim;r.vx=cvx+(r.vx-cvx)*.3}
   if(fl<.75){const c=cross(n,[0,n[1]>=0?1:-1,0]),k=(.75-fl)*40*dt;r.w[0]+=c[0]*k;r.w[1]+=c[1]*k;r.w[2]+=c[2]*k}
 }
 function ringStep(r,dt,gx,gy){
@@ -307,7 +310,7 @@ function newBall(){const nz=NOZ[Math.random()<.5?0:1];return{x:nz.x+rnd(-20,20),
 function seg(b,x0,y0,x1,y1,th){
   const vx=x1-x0,vy=y1-y0,t=clamp(((b.x-x0)*vx+(b.y-y0)*vy)/(vx*vx+vy*vy),0,1),cx=x0+vx*t,cy=y0+vy*t,dx=b.x-cx,dy=b.y-cy,d=Math.hypot(dx,dy),m=b.r+th;
   if(d>=m||d<1e-4)return 0;
-  const nx=dx/d,ny=dy/d;b.x=cx+nx*m;b.y=cy+ny*m;const vn=b.vx*nx+b.vy*ny;
+  const nx=dx/d,ny=dy/d;b.x=cx+nx*m;b.y=cy+ny*m;const vn=(b.vx-cvx)*nx+b.vy*ny;
   if(vn<0){b.vx-=1.3*vn*nx;b.vy-=1.3*vn*ny;b.av+=(b.vx*-ny+b.vy*nx)/b.r*.4;return -vn}
   return 0;
 }
@@ -321,7 +324,7 @@ function ballStep(b,dt,gx,gy){
   const pm=mode==='pail',inn=pm?inPail(b):caught(b),BR=b.r,hit=pm?v=>sTick(clamp(v,0,1)):sKnock;
   if(b.y>surfY(b.x)){let[ux,uy]=flow(b.x,b.y);if(inn){ux*=.15;uy*=.15}b.vx+=(gx-(b.vx-ux)*4)*dt;b.vy+=(gy-(b.vy-uy)*4)*dt;b.av+=((b.vx-ux)/BR*.4-b.av)*Math.min(1,dt*2)}
   else{b.vx+=gx*3*dt;b.vy+=gy*3*dt}
-  if(inn){const d=Math.exp(-1.5*dt);b.vx*=d;b.vy*=d}
+  if(inn){const d=Math.exp(-1.5*dt),cx=pm?cvx+pail.w*(b.y-PV.y):cvx,cy=pm?-pail.w*(b.x-PV.x):0;b.vx=cx+(b.vx-cx)*d;b.vy=cy+(b.vy-cy)*d}
   b.x+=b.vx*dt;b.y+=b.vy*dt;
   if(b.x<BR){b.x=BR;if(b.vx<-25)hit(-b.vx/150);b.vx=Math.abs(b.vx)*.35}else if(b.x>W-BR){b.x=W-BR;if(b.vx>25)hit(b.vx/150);b.vx=-Math.abs(b.vx)*.35}
   if(b.y<8+BR){b.y=8+BR;b.vy=Math.abs(b.vy)*.3}
@@ -344,14 +347,15 @@ function inPail(b){const[u,v0]=pailUV(b.x,b.y),v=v0-PL0;return v>0&&v<PD&&Math.a
 function pailStep(dt){
   const c=Math.cos(pail.th),s=Math.sin(pail.th);let ut=0;
   for(const[u,v]of[[-PA,PL0+PD/2],[PA,PL0+PD/2],[0,PL0+PD]]){const[ux,uy]=flow(PV.x+u*c+v*s,PV.y-u*s+v*c);ut+=ux*c-uy*s}
-  ut/=3;const rel=ut-PL*pail.w;
-  pail.w+=(-(PG/PL)*Math.sin(pail.th-tilt)+PQ*Math.abs(rel)*rel/PL-PC*pail.w)*dt;pail.th+=pail.w*dt;
-  if(Math.abs(pail.th)>.8){pail.th=Math.sign(pail.th)*.8;pail.w*=-.3}
+  ut/=3;const rel=ut-PL*pail.w-cvx*c;
+  pail.w+=(-(PG/PL)*Math.sin(pail.th-tilt)+PQ*Math.abs(rel)*rel/PL-PC*pail.w-cax*c/PL)*dt;pail.th+=pail.w*dt;
+  const L=PL0+PD,lim=x=>Math.min(.8,Math.asin(clamp((x-6-PB*.7)/L,-1,1))),hr=lim(W-PV.x),hl=lim(PV.x);
+  if(pail.th>hr){pail.th=hr;if(pail.w>0)pail.w*=-.3}else if(pail.th<-hl){pail.th=-hl;if(pail.w<0)pail.w*=-.3}
 }
 function pseg(b,x0,y0,x1,y1){
   const vx=x1-x0,vy=y1-y0,t=clamp(((b.x-x0)*vx+(b.y-y0)*vy)/(vx*vx+vy*vy),0,1),cx=x0+vx*t,cy=y0+vy*t,dx=b.x-cx,dy=b.y-cy,d=Math.hypot(dx,dy),m=b.r+PWT;
   if(d>=m||d<1e-4)return 0;
-  const nx=dx/d,ny=dy/d,wx=pail.w*(cy-PV.y),wy=-pail.w*(cx-PV.x);b.x=cx+nx*m;b.y=cy+ny*m;
+  const nx=dx/d,ny=dy/d,wx=pail.w*(cy-PV.y)+cvx,wy=-pail.w*(cx-PV.x);b.x=cx+nx*m;b.y=cy+ny*m;
   const vn=(b.vx-wx)*nx+(b.vy-wy)*ny;
   if(vn<0){b.vx-=1.3*vn*nx;b.vy-=1.3*vn*ny;b.av+=(b.vx*-ny+b.vy*nx)/b.r*.4;return -vn}
   return 0;
@@ -362,20 +366,27 @@ function pailCol(b,snd){
   if(snd&&v>25)sTick(Math.min(1,v/120));
 }
 function applyLevel(){ROD=hard?4.2:2.6;HP.r=hard?26:30;PA=hard?21:24}
+function drive(dt){
+  const run=game.on&&!game.done,[A,P]=CW[mode][+hard],k=2*Math.PI/P;if(run)cwT+=dt;
+  const s=Math.sin(k*cwT),c=Math.cos(k*cwT),x=A*s;
+  if(run&&c*cws<0)sCam();cws=c||1;
+  cvx=run?A*k*c:0;cax=run?-A*k*k*s:0;
+  PEGS[0].x=116+x;PEGS[1].x=184+x;HP.x=150+x;PV.x=150+x;
+}
 
 /* ---------- game flow ---------- */
 const MODES={
-  rings:{name:'Ring toss',hash:'#ring-toss',n:NR,bk:'rings',lab:'rings on pegs',goal:`Land all ${NR} rings on the pegs`,done:t=>`All ${NR} rings in ${t} s`,
-    tip:'A quick tap gives a gentle lift; hold for the full squeeze. Each pump refills when you let go, so pace your presses and let the rings settle flat before they reach the pegs.'},
-  hoop:{name:'Hoop shot',hash:'#hoop-shot',n:NB,bk:'hoopT',lab:'balls in the hoop',goal:`Catch all ${NB} balls in the hoop`,done:t=>`All ${NB} balls caught in ${t} s`,
-    tip:'Pump a ball up above the rim, then tilt the case so it drifts over the opening and sinks in. The long net holds every ball you catch, so fill it with all '+NB+' as fast as you can.'},
-  pail:{name:'Pail swing',hash:'#pail-swing',n:NM,bk:'pailT',lab:'marbles in the pail',goal:`Drop all ${NM} marbles in the pail`,done:t=>`All ${NM} marbles in ${t} s`,
-    tip:'The pail swings on its arm. Tilt the case to swing it under a rising marble, and go easy once one is inside, because every squeeze shoves the pail too. Get all '+NM+' in to finish.'}};
+  rings:{name:'Ring toss',hash:'#ring-toss',n:NR,lab:'rings on pegs',goal:`Land all ${NR} rings on the pegs`,done:t=>`All ${NR} rings in ${t} s`,
+    tip:'A quick tap gives a gentle lift; hold for the full squeeze. Each pump refills when you let go, so pace your presses and let the rings settle flat before they reach the pegs. Once wound up the pegs slide along their slot, so time each lift to meet them.'},
+  hoop:{name:'Hoop shot',hash:'#hoop-shot',n:NB,lab:'balls in the hoop',goal:`Catch all ${NB} balls in the hoop`,done:t=>`All ${NB} balls caught in ${t} s`,
+    tip:'Pump a ball up above the rim, then tilt the case so it drifts over the opening and sinks in. The long net holds every ball you catch, so fill it with all '+NB+' as fast as you can. Once wound up the hoop slides from side to side, so wait for it to come to you.'},
+  pail:{name:'Pail swing',hash:'#pail-swing',n:NM,lab:'marbles in the pail',goal:`Drop all ${NM} marbles in the pail`,done:t=>`All ${NM} marbles in ${t} s`,
+    tip:'The pail swings on its arm. Tilt the case to swing it under a rising marble, and go easy once one is inside, because every squeeze shoves the pail too. The pin slides along a slot once wound up, which swings the pail too. Get all '+NM+' in to finish.'}};
 const modeOf=h=>Object.keys(MODES).find(k=>MODES[k].hash===h)||'rings';
-const bk=()=>hard?mode+'H':MODES[mode].bk;
+const bk=()=>mode+(hard?'H2':'N2');
 const stars=t=>{const p=PAR[mode],n=t<=p[0]?3:t<=p[1]?2:1;return '\u2605'.repeat(n)+'\u2606'.repeat(3-n)};
 const total=()=>MODES[mode].n;
-function start(){if(!game.on&&!game.done){game.on=true;showMsg()}}
+function start(){if(!game.on&&!game.done){game.on=true;showMsg();const wind=()=>{for(let i=0;i<4;i++)burst(2600,3,.012,.07,i*.05)};AC&&AC.state==='suspended'?AC.resume().then(wind,()=>{}):wind()}}
 function finish(){
   game.done=true;const k=bk();let nb=false;
   if(best[k]==null||game.t<best[k]){best[k]=game.t;nb=true}
@@ -394,7 +405,7 @@ function step(dt){
   tilt+=(clamp(keyTilt+dragTilt,-.3,.3)-tilt)*Math.min(1,dt*7);
   wtv+=((tilt-wt)*55-wtv*2.2)*dt;wt+=wtv*dt;
   const gx=Math.sin(tilt)*G,gy=Math.cos(tilt)*G;
-  pumps(dt);stepParcels(dt);waves(dt);stepBubbles(dt);
+  pumps(dt);drive(dt);stepParcels(dt);waves(dt);stepBubbles(dt);
   let n;
   if(mode==='rings'){for(const r of rings)ringStep(r,dt,gx,gy);ringPairs();stack();n=rings.filter(r=>r.peg>=0).length}
   else if(mode==='hoop'){for(const b of balls)ballStep(b,dt,gx,gy);ballPairs();n=balls.filter(caught).length}
@@ -406,14 +417,14 @@ function step(dt){
 }
 function reset(){
   parcels=[];bubbles=[];wh.fill(0);wv.fill(0);
-  Object.assign(game,{on:false,done:false,t:0,score:0,hold:0});
+  Object.assign(game,{on:false,done:false,t:0,score:0,hold:0});cwT=0;
   applyLevel();pail.th=0;pail.w=0;
   if(mode==='rings')rings=Array.from({length:NR},(_,i)=>newRing(i));
   else if(mode==='hoop')balls=Array.from({length:NB},newBall);
   else balls=Array.from({length:NM},(_,i)=>newMarble(i));
   const m=muted;muted=true;for(let i=0;i<720;i++)step(1/120);muted=m;
   game.t=0;game.score=0;pail.w=0;
-  showMsg(MODES[mode].goal,'Press a pump to start');
+  showMsg(MODES[mode].goal,'Press a pump to wind it up');
 }
 
 /* ---------- drawing ---------- */
@@ -519,6 +530,7 @@ function drawFloorFront(){
   const gr=ctx.createLinearGradient(0,360,0,H);gr.addColorStop(0,s);gr.addColorStop(1,d);ctx.fillStyle=gr;ctx.fill();
   ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1.2;ctx.beginPath();for(let x=0;x<=W;x+=6)ctx.lineTo(x,floorY(x)+DEP*PZ+.6);ctx.stroke();
 }
+const slot=(y,h)=>{const A=CW[mode][+hard][0];ctx.fillStyle='rgba(0,30,60,.25)';ctx.beginPath();ctx.roundRect(W/2-h-A,y-3,2*(h+A),6,3);ctx.fill()};
 function drawPeg(g){
   const base=g.base,bk=base-DEP*PZ,{s,d}=shellCols();
   ctx.fillStyle='rgba(0,40,70,.18)';ctx.beginPath();ctx.roundRect(g.x-19+3,bk-12+5,38,26,9);ctx.fill();
@@ -553,7 +565,7 @@ function strokeRing(r,front){
 }
 function drawBoard(){
   const yb=HP.y-(HP.r+4)*PZ;
-  const k=NS;
+  const k=NS;slot(yb-27*k,47*k+12);
   ctx.fillStyle='rgba(0,40,90,.12)';ctx.fillRect(HP.x-44*k,yb-56*k,94*k,66*k);
   ctx.fillStyle='rgba(255,255,255,.82)';ctx.strokeStyle='#d7e2f5';ctx.lineWidth=2.4;ctx.beginPath();ctx.roundRect(HP.x-47*k,yb-60*k,94*k,66*k,6);ctx.fill();ctx.stroke();
   ctx.strokeStyle='#ff3b30';ctx.lineWidth=2.6;ctx.strokeRect(HP.x-15*k,yb-30*k,30*k,22*k);
@@ -605,7 +617,7 @@ function pailRim(front){
 function drawPail(front){
   const{s,d}=shellCols();
   if(!front){
-    ctx.save();ctx.translate(PV.x+3,PV.y+5);ctx.rotate(-pail.th);pailBody();ctx.fillStyle='rgba(30,0,60,.14)';ctx.fill();ctx.restore();
+    slot(PV.y,16);ctx.save();ctx.translate(PV.x+3,PV.y+5);ctx.rotate(-pail.th);pailBody();ctx.fillStyle='rgba(30,0,60,.14)';ctx.fill();ctx.restore();
     ctx.fillStyle='rgba(30,0,60,.18)';ctx.beginPath();ctx.roundRect(PV.x-16+3,PV.y-13+5,32,26,9);ctx.fill();
     ctx.fillStyle=d;ctx.beginPath();ctx.roundRect(PV.x-16,PV.y-13,32,26,9);ctx.fill();
     ctx.fillStyle=s;ctx.beginPath();ctx.roundRect(PV.x-13,PV.y-11,26,21,7);ctx.fill();
@@ -680,7 +692,7 @@ function draw(){
     for(const r of rings)r.segs=ringSegs(r);
     for(const r of rings)ringShadow(r);
     for(const r of rings)strokeRing(r,false);
-    PEGS.forEach(drawPeg);
+    slot(318-DEP*PZ,53);PEGS.forEach(drawPeg);
     for(const r of rings)strokeRing(r,true);
   }else if(mode==='hoop'){
     drawBoard();drawRim(false);drawTube(false);balls.forEach(drawBall);drawTube(true);drawRim(true);
@@ -733,6 +745,7 @@ function sTick(v){if(!gate('tick',.045))return;const f=rnd(1700,2500);tone(f,f*.
 /* a ring dropping onto the stack */
 function sTock(v){if(!gate('tock',.06))return;tone(1150,880,.05,.05+.1*v,'triangle');burst(1700,2.5,.02,.06+.08*v)}
 /* the hollow plastic ball knocking */
+function sCam(){burst(2200,3,.014,.08);tone(900,600,.02,.04,'triangle')}
 function sKnock(v,delay=0){if(!delay&&!gate('knock',.05))return;v=clamp(v,0,1);const f=rnd(480,640);tone(f,f*.8,.07,.05+.14*v,'sine',delay);burst(1200,2,.022,.04+.1*v,delay)}
 
 /* ---------- ui ---------- */
@@ -743,7 +756,7 @@ const shown={};
 function put(id,v){if(shown[id]!==v){shown[id]=v;$(id).textContent=v}}
 function hud(){
   const M=MODES[mode],b=best[bk()];
-  put('sN',String(game.score));put('sD','/'+M.n);put('sL',M.lab);put('sT',game.t.toFixed(1)+' s');put('sTL','time');
+  put('sN',String(game.score));put('sD','/'+M.n);put('sL',M.lab);put('sT',game.t.toFixed(1)+' s');const P=PAR[mode];put('sTL',game.done||!game.on||game.t>P[1]?'time':game.t<=P[0]?'\u2605\u2605\u2605 under '+P[0]+' s':'\u2605\u2605 under '+P[1]+' s');
   put('sB',b==null?'none yet':b.toFixed(1)+' s');put('sBL',b==null?'best':'best  '+stars(b));
 }
 function setMode(m){

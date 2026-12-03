@@ -705,9 +705,14 @@ function draw(){
 /* ---------- sound: modelled on the real toy (plastic buttons, muffled water, ticking rings) ---------- */
 let AC=null,muted=false,nbuf=null,master=null;const jets=[null,null];
 function ac(){
-  if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}master=AC.createGain();master.gain.value=.9;master.connect(AC.destination)}
-  if(AC.state==='suspended')AC.resume().catch(()=>{});return AC;
+  if(!AC){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}/* iPhone: play even with the silent switch on */
+    try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}master=AC.createGain();master.gain.value=.9;master.connect(AC.destination)}
+  if(AC.state!=='running'){AC.resume().catch(()=>{});try{const s=AC.createBufferSource();s.buffer=AC.createBuffer(1,1,22050);s.connect(AC.destination);s.start(0)}catch(e){}}
+  return AC;
 }
+/* iOS only unlocks audio on touchend/click, not pointerdown; also wake it after a call or tab switch */
+for(const t of['pointerup','touchend','click','keydown'])addEventListener(t,()=>{if(!AC||AC.state!=='running')ac()},{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running')AC.resume().catch(()=>{})});
 const live$=()=>AC&&!muted&&AC.state==='running';
 function noiseBuf(a){if(!nbuf){nbuf=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return nbuf}
 const gates={};const gate=(k,gap)=>{const t=performance.now()/1000;if(t-(gates[k]||0)<gap)return false;gates[k]=t;return true};

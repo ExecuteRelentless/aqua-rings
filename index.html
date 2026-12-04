@@ -124,7 +124,7 @@ body{--sh:#e8385a}body.hoop{--sh:#2a62f0}body.pail{--sh:#7436e0}
       <ul class="keys">
         <li><kbd>A</kbd><span>Left pump, or press the left button</span></li>
         <li><kbd>L</kbd><span>Right pump, or press the right button</span></li>
-        <li><kbd>&larr; &rarr;</kbd><span>Tilt the case, or drag it sideways</span></li>
+        <li><kbd>&larr; &rarr;</kbd><span id="tiltHow">Tilt the case, or drag it sideways</span></li>
         <li><kbd>N</kbd><span>New game</span></li>
       </ul>
       <p class="tip" id="tip">A quick tap gives a gentle lift; hold for the full squeeze. Each pump refills when you let go, so pace your presses and let the rings settle flat before they reach the pegs.</p>
@@ -160,7 +160,7 @@ const col=(c,l)=>l<=1?`rgb(${c[0]*l|0},${c[1]*l|0},${c[2]*l|0})`:`rgb(${c[0]+(25
 const LGT=nrm([-.35,-.8,.5]);
 
 let mode='rings',scale=1,dpr=1,clock=0,wall=null;
-let tilt=0,wt=0,wtv=0,keyTilt=0,dragTilt=0;
+let tilt=0,wt=0,wtv=0,keyTilt=0,dragTilt=0,gyroTilt=0,gyroOn=false;
 let rings=[],balls=[],parcels=[],bubbles=[],specks=[],drops=[],pail={th:0,w:0};
 const N=60,wh=new Float32Array(N+1),wv=new Float32Array(N+1);
 const pump=[{held:0,res:1,was:0,el:$('pL')},{held:0,res:1,was:0,el:$('pR')}];
@@ -402,7 +402,7 @@ function pumps(dt){
 }
 function step(dt){
   clock+=dt;
-  tilt+=(clamp(keyTilt+dragTilt,-.3,.3)-tilt)*Math.min(1,dt*7);
+  tilt+=(clamp(keyTilt+dragTilt+gyroTilt,-.3,.3)-tilt)*Math.min(1,dt*7);
   wtv+=((tilt-wt)*55-wtv*2.2)*dt;wt+=wtv*dt;
   const gx=Math.sin(tilt)*G,gy=Math.cos(tilt)*G;
   pumps(dt);drive(dt);stepParcels(dt);waves(dt);stepBubbles(dt);
@@ -805,6 +805,21 @@ dev.addEventListener('pointerdown',e=>{if(e.target.closest('.pump'))return;drag=
 dev.addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id)dragTilt=clamp((e.clientX-drag.x)/220*.3,-.3,.3)});
 for(const t of['pointerup','pointercancel'])dev.addEventListener(t,e=>{if(drag&&e.pointerId===drag.id){drag=null;dragTilt=0}});
 
+/* phone tilt: on a touch screen, tilting the real phone tilts the case. Uses gravity in the screen's plane, like the real toy */
+function onTilt(e){
+  if(e.beta==null||e.gamma==null)return;
+  const d=Math.PI/180,b=e.beta*d,g=e.gamma*d,gx=Math.sin(g)*Math.cos(b),gy=-Math.sin(b),o=screen.orientation,a=(o&&typeof o.angle==='number'?o.angle:+window.orientation||0)*d;
+  const sx=gx*Math.cos(a)-gy*Math.sin(a),sy=gx*Math.sin(a)+gy*Math.cos(a);
+  const t=Math.atan2(sx,Math.max(-sy,.7));gyroTilt=clamp(Math.sign(t)*Math.max(0,Math.abs(t)-.03),-.3,.3);
+  if(!gyroOn){gyroOn=true;$('tiltHow').textContent='Tilt your phone, or drag the case sideways'}
+}
+if(matchMedia('(pointer:coarse)').matches&&window.DeviceOrientationEvent){
+  const DOE=DeviceOrientationEvent;
+  if(typeof DOE.requestPermission==='function'){let asked=false;/* iPhone: ask on the first tap */
+    for(const t of['touchend','click'])addEventListener(t,()=>{if(asked)return;asked=true;DOE.requestPermission().then(s=>{if(s==='granted')addEventListener('deviceorientation',onTilt)},()=>{asked=false})},{capture:true,passive:true})}
+  else addEventListener('deviceorientation',onTilt);
+}
+
 const ro=new ResizeObserver(()=>{const w=cv.clientWidth;if(!w)return;dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(w*4/3*dpr);scale=w/W;draw()});
 ro.observe(cv);
 
@@ -817,7 +832,8 @@ function frame(now){
   step(dt/2);step(dt/2);stepSpecks(dt);
   agit+=(Math.min(1,parcels.length/60)-agit)*Math.min(1,dt*(parcels.length?4:.8));
   if(WG)WG.update();
-  if(Math.abs(tilt-shownTilt)>1e-4){shownTilt=tilt;dev.style.transform=`rotate(${tilt}rad)`}
+  const vt=gyroOn?clamp(keyTilt+dragTilt,-.3,.3):tilt;/* the phone itself tilts, so only drag turns the case on screen */
+  if(Math.abs(vt-shownTilt)>1e-4){shownTilt=vt;dev.style.transform=`rotate(${vt}rad)`}
   draw();hud();requestAnimationFrame(frame);
 }
 setMode(modeOf(location.hash));

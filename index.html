@@ -832,8 +832,7 @@ function frame(now){
   step(dt/2);step(dt/2);stepSpecks(dt);
   agit+=(Math.min(1,parcels.length/60)-agit)*Math.min(1,dt*(parcels.length?4:.8));
   if(WG)WG.update();
-  const vt=gyroOn?clamp(keyTilt+dragTilt,-.3,.3):tilt;/* the phone itself tilts, so only drag turns the case on screen */
-  if(Math.abs(vt-shownTilt)>1e-4){shownTilt=vt;dev.style.transform=`rotate(${vt}rad)`}
+  if(Math.abs(tilt-shownTilt)>1e-4){shownTilt=tilt;dev.style.transform=`rotate(${tilt}rad)`}
   draw();hud();requestAnimationFrame(frame);
 }
 setMode(modeOf(location.hash));

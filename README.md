@@ -8,7 +8,7 @@ A handheld water game for the browser, three games in one console:
 
 The first pump press winds up a clockwork slide, so the pegs, the hoop and the pail's pin move along a track while you play (wider and faster on Hard). Each game has a Hard level and a star rating for your time.
 
-Play: https://executerelentless.github.io/aqua-rings/
+Play: https://games.aretebase.com/aquarings/
 
 Controls: `A` and `L` (or the two on-screen buttons) for the pumps, arrow keys or drag the case to tilt, `N` for a new game.
 
